@@ -1,0 +1,5 @@
+# The same bytes on Windows and on GitHub: the workflow compares the built pages with a build of its own
+* text=auto eol=lf
+*.dll binary
+*.png binary
+**/*.pushbutton/dist/** -text linguist-generated

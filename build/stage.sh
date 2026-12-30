@@ -22,11 +22,8 @@ for year in 2025 2026 2027; do
   dotnet build excel-export -c Release -p:RevitVersion=$year -p:DebugType=none
 done
 
-# The sources as they are committed, plus what was just built
+# The sources and the pages as they are committed (the workflow checks that the pages are current), plus the DLLs
 git archive HEAD -- Families.tab Examples.tab examples.tests excel-export LICENSE README.md | tar -x -C "$out"
-for dist in *.tab/*.panel/*.pushbutton/dist; do
-  cp -R "$dist" "$out/$dist"
-done
 for year in 2025 2026 2027; do
   cp -R "excel-export/$year" "$out/excel-export/$year"
 done

@@ -16,11 +16,11 @@ In the AnalyseTool pane, add buttons from GitHub and paste a link:
 
 | Link | What you get |
 | --- | --- |
-| `https://github.com/Nikola1Davydov/AnalyseTool.FamilyManager/tree/stable` | everything |
-| `https://github.com/Nikola1Davydov/AnalyseTool.FamilyManager/tree/stable/Families.tab` | only Family Manager |
+| `https://github.com/Nikola1Davydov/AnalyseTool.FamilyManager` | Family Manager and the examples |
+| `https://github.com/Nikola1Davydov/AnalyseTool.FamilyManager/tree/main/Families.tab` | only Family Manager |
 
-Use the branch **`stable`**: `main` has the sources only, without the built pages and DLLs. AnalyseTool shows when there
-is a new version. Buttons from GitHub only run; to change one, copy its folder (see below).
+The example `excel-export` needs its DLLs, which are not in `main`: build it, or take the branch `stable` once a version
+is published. AnalyseTool shows when there is a new version. Buttons from GitHub only run; to change one, copy its folder (see below).
 
 **Coming from version 0.1?** Remove the old extension `analysetool.family-manager` first. AnalyseTool 2 does not read
 its update address, so it will not offer this version by itself. Saved quick filters, naming rules and library folders
@@ -68,12 +68,12 @@ same commands.
 
 ```
 build/stage.sh out                            # everything that "stable" holds (Git Bash on Windows)
-cd ui && npm ci && npm run build              # only the pages of Family Manager
+cd ui && npm ci && npm run build              # the pages of Family Manager: commit the dist folders with the change
 dotnet build excel-export -p:RevitVersion=2026
 dotnet build check -p:RevitVersion=2027       # compile all buttons and tests against one Revit year
 ```
 
-The buttons themselves need no build. To work on them, clone the repository, build the pages, and copy or link
+The buttons themselves need no build. To work on them, clone the repository and copy or link
 `Families.tab` and `Examples.tab` into `%LOCALAPPDATA%\AnalyseTool\extensions\`.
 
 To publish, push a tag `v*`: the workflow builds everything and puts it on `stable`.

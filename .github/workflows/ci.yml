@@ -1,7 +1,7 @@
 name: Build and publish
 
-# main holds the sources, "stable" holds what users add in AnalyseTool: the same folders with the pages and the DLLs
-# built. A tag v* publishes; AnalyseTool then offers the new commit of "stable" as an update.
+# main works as a link in AnalyseTool: it holds the sources and the built pages. "stable" adds the DLLs of excel-export;
+# a tag v* publishes it.
 on:
   push:
     branches: ["**", "!stable"]
@@ -31,6 +31,15 @@ jobs:
 
       - name: Build everything
         run: build/stage.sh "$RUNNER_TEMP/stable"
+
+      # The pages in git are what users get: a change in ui/ comes with its build
+      - name: The built pages are current
+        run: |
+          if [ -n "$(git status --porcelain -- '*.tab')" ]; then
+            git status --short -- '*.tab'
+            echo "::error::The built pages are behind ui/. Run 'npm ci && npm run build' in ui/ and commit the dist folders."
+            exit 1
+          fi
 
       - uses: actions/upload-artifact@v4
         with:

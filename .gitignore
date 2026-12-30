@@ -4,7 +4,6 @@
 .editor/
 
 # What the workflow builds and publishes on the branch "stable"
-**/*.pushbutton/dist/
 excel-export/20[0-9][0-9]/
 excel-export/artifacts/
 
