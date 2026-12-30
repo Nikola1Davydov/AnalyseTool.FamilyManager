@@ -12,7 +12,7 @@ import Tooltip from "primevue/tooltip";
 const vTooltip = Tooltip; // local v-tooltip directive — no global registration
 import { ref, computed, watch } from "vue";
 import { useToast } from "primevue/usetoast";
-import { invoke, own } from "@/RevitBridge";
+import { invoke, palette } from "@/RevitBridge";
 import { useLibraryPaths } from "./libraryPaths";
 import LibraryThumb from "./LibraryThumb.vue";
 
@@ -62,7 +62,7 @@ async function reload() {
   }
   loading.value = true;
   try {
-    const res = await invoke<{ families: LibFamily[] }>(own("GetLibraryFamilies"), { folders: [...paths] });
+    const res = await invoke<{ families: LibFamily[] }>(palette("GetLibraryFamilies"), { folders: [...paths] });
     families.value = res?.families ?? [];
   } catch (e) {
     console.error("Library scan failed", e);
@@ -90,7 +90,7 @@ const notLoadedInView = computed(() => filtered.value.filter((f) => !f.loaded &&
 // ---- path management ---------------------------------------------------------------------------
 async function addFolder() {
   try {
-    const res = await invoke<{ path: string | null }>("PickFolder");
+    const res = await invoke<{ path: string | null }>("BrowseFolder", { title: "Family library folder" });
     if (res?.path) {
       if (add(res.path)) reload();
       else toast.add({ severity: "info", summary: "Already added", detail: folderLabel(res.path), life: 2000 });
@@ -111,7 +111,7 @@ async function loadPaths(paths: string[]) {
   loadProgress.value = 0;
   let anyLoaded = false;
   try {
-    const res = await invoke<{ ok: boolean; loaded: number; failed: number; error?: string }>(own("LoadLibraryFamilies"),
+    const res = await invoke<{ ok: boolean; loaded: number; failed: number; error?: string }>(palette("LoadLibraryFamilies"),
       { paths },
       { onProgress: (p) => (loadProgress.value = Math.round((p.fraction ?? 0) * 100)) },
     );

@@ -1,0 +1,6 @@
+{
+  "name": "Rooms",
+  "tooltip": "A table of the placed rooms. A click selects the room in Revit.",
+  "icon": "glyph:E80A",
+  "page": "index.html"
+}

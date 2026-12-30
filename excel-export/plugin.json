@@ -1,0 +1,24 @@
+{
+  "schema": 2,
+  "id": "families.excel",
+  "name": "Excel export",
+  "version": "1.0.0",
+  "description": "Writes the families of the project into an Excel file.",
+  "publisher": "AnalyseTool",
+  "website": "https://github.com/Nikola1Davydov/AnalyseTool.FamilyManager",
+  "build": "author",
+  "entryAssembly": "AnalyseTool.FamilyManager.Excel.dll",
+  "ui": {
+    "tab": "Families",
+    "panel": "Export",
+    "buttons": [
+      {
+        "name": "Families to Excel",
+        "tooltip": "Writes the families, their types and how often they are placed into an Excel file.",
+        "icon": "glyph:E9F9",
+        "command": "families.excel.ExportFamilies",
+        "args": {}
+      }
+    ]
+  }
+}

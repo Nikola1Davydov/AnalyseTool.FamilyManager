@@ -1,0 +1,7 @@
+{
+  "name": "Palette",
+  "tooltip": "Place families from the project or from a library folder.",
+  "icon": "glyph:E8A9",
+  "page": "dist/palette.html",
+  "dockable": true
+}

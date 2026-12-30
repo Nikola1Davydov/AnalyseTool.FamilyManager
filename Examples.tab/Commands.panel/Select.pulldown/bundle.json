@@ -1,0 +1,5 @@
+{
+  "name": "Select",
+  "icon": "glyph:E762",
+  "layout": ["Doors.pushbutton", "Windows.pushbutton", "Walls.pushbutton"]
+}

@@ -12,7 +12,7 @@ import SelectButton from "primevue/selectbutton";
 import Tooltip from "primevue/tooltip";
 const vTooltip = Tooltip; // local v-tooltip directive — no global registration
 import { ref, computed, onMounted, onUnmounted } from "vue";
-import { invoke, own } from "@/RevitBridge";
+import { invoke, manager } from "@/RevitBridge";
 import { useFamilyActions } from "./familyActions";
 import { useFamilyRules } from "./familyRules";
 import { usePaletteSettings } from "./paletteSettings";
@@ -66,13 +66,13 @@ const activeRuleId = ref<string | null>(null);
 async function load() {
   loading.value = true;
   try {
-    const inv = await invoke<FamilyInventory>(own("GetFamilies"));
+    const inv = await invoke<FamilyInventory>(manager("GetFamilies"));
     const famRows: FamilyRow[] = inv?.families ?? [];
     if (!famRows.length) {
       families.value = [];
       return;
     }
-    const res = await invoke<TypeRowsResult>(own("GetFamilyTypeRows"), {
+    const res = await invoke<TypeRowsResult>(manager("GetFamilyTypeRows"), {
       familyIds: famRows.map((f) => f.id),
     });
     const byFamily = new Map<number, PalType[]>();
@@ -214,22 +214,30 @@ function toggleSortDir() {
   settings.sortDir = settings.sortDir === "asc" ? "desc" : "asc";
 }
 
-// The dockable pane outlives documents: the host pushes "DocumentChanged" when the active document
-// switches (title === null → all documents closed, so querying Revit would only error).
+// The pane outlives documents. Coming back to it (its frame gets the focus) asks which document is active:
+// another one reloads the list, none clears it.
 const noDocument = ref(false);
-function onDocumentChanged(e: Event) {
-  const title = (e as CustomEvent).detail?.title ?? null;
-  noDocument.value = title === null;
+let documentId: string | null = null;
+async function checkDocument() {
+  let id: string | null = null;
+  try {
+    id = (await invoke<{ id: string }>("GetDocumentData"))?.id ?? null;
+  } catch {
+    // No document is open
+  }
+  noDocument.value = id === null;
+  if (id === documentId) return;
+  documentId = id;
   expanded.value = new Set();
-  if (title === null) families.value = [];
-  else void load();
+  if (id === null) families.value = [];
+  else await load();
 }
 
 onMounted(() => {
-  void load();
-  window.addEventListener("at:DocumentChanged", onDocumentChanged);
+  void checkDocument();
+  window.addEventListener("focus", checkDocument);
 });
-onUnmounted(() => window.removeEventListener("at:DocumentChanged", onDocumentChanged));
+onUnmounted(() => window.removeEventListener("focus", checkDocument));
 </script>
 
 <template>

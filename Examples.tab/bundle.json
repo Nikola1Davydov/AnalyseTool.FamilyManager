@@ -1,0 +1,4 @@
+{
+  "name": "Examples",
+  "layout": ["Commands.panel", "Pages.panel", "More.panel"]
+}

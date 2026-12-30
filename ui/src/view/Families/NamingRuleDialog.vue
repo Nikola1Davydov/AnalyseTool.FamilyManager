@@ -9,11 +9,7 @@ import Tag from "primevue/tag";
 import Tooltip from "primevue/tooltip";
 const vTooltip = Tooltip; // local v-tooltip directive — no global registration
 import { ref, computed, watch } from "vue";
-import { storeToRefs } from "pinia";
 import { useToast } from "primevue/usetoast";
-import { Commands, invoke } from "@/RevitBridge";
-import { useAiSettingsStore } from "@/stores/useAiSettingsStore";
-import AiModelIndicator from "@/components/AiModelIndicator.vue";
 import { applyTemplate, type NamingContext } from "./namingEngine";
 import { useNamingRules, type NamingScope } from "./namingRules";
 
@@ -93,66 +89,6 @@ watch(paramToken, (p) => {
   insertToken(`{param:${p}}`);
   paramToken.value = null;
 });
-
-// ---- AI: author the template from ONE example ------------------------------------------------------
-// The user types the name they WANT for a sample element; the model matches its fragments against the
-// element's real data and returns a template + implied abbreviations. The AI authors an editable rule —
-// the live preview below immediately shows what it does; applying stays deterministic.
-const aiStore = useAiSettingsStore();
-const { selectedModel, selectedProvider, aiEnabled } = storeToRefs(aiStore);
-const example = ref("");
-const sampleIndex = ref(0);
-const inferring = ref(false);
-const sampleOptions = computed(() => props.sampleContexts.map((c, i) => ({ label: c.name, value: i })));
-watch(visible, (open) => {
-  if (open) sampleIndex.value = 0;
-});
-
-async function inferTemplate() {
-  const ctx = props.sampleContexts[sampleIndex.value];
-  if (!ctx || !example.value.trim()) return;
-  if (!selectedModel.value) {
-    toast.add({ severity: "warn", summary: "No AI model", detail: "Pick a model first.", life: 3000 });
-    return;
-  }
-  inferring.value = true;
-  try {
-    const res = await invoke<{
-      template: string | null;
-      abbreviations: { full: string; abbr: string }[];
-      error: string | null;
-    }>(Commands.OllamaSuggestTemplate, {
-      model: selectedModel.value,
-      provider: selectedProvider.value,
-      example: example.value.trim(),
-      name: ctx.name,
-      family: ctx.family,
-      category: ctx.category,
-      parameters: ctx.params,
-    });
-    if (res?.error || !res?.template) {
-      toast.add({ severity: "error", summary: "AI failed", detail: res?.error ?? "No template returned.", life: 4000 });
-      return;
-    }
-    template.value = res.template;
-    let added = 0;
-    for (const a of res.abbreviations ?? []) {
-      naming.setAbbreviation(a.full, a.abbr);
-      added++;
-    }
-    if (!ruleName.value.trim()) ruleName.value = `From example: ${example.value.trim()}`;
-    toast.add({
-      severity: "success",
-      summary: "Template inferred",
-      detail: added ? `${added} abbreviation(s) added to the dictionary — check the preview.` : "Check the preview.",
-      life: 3500,
-    });
-  } catch (e) {
-    toast.add({ severity: "error", summary: "AI failed", detail: String((e as Error)?.message ?? e), life: 4000 });
-  } finally {
-    inferring.value = false;
-  }
-}
 
 // ---- live preview --------------------------------------------------------------------------------
 const preview = computed(() =>
@@ -272,44 +208,6 @@ async function importConvention() {
         <p class="text-xs text-surface-400">
           Modifiers after |: <code>abbr</code> (dictionary), <code>upper</code>, <code>lower</code>,
           <code>clean</code>, <code>nospace</code>. Empty values collapse their separator.
-        </p>
-      </div>
-
-      <!-- AI: infer the template from one example name -->
-      <div v-if="sampleContexts.length" class="rounded-lg border border-surface-200 bg-surface-50 p-3 flex flex-col gap-2">
-        <div class="flex items-center gap-2">
-          <i class="pi pi-sparkles text-primary-500" />
-          <span class="text-sm font-medium">Create from example</span>
-        </div>
-        <AiModelIndicator />
-        <div class="flex items-center gap-2 flex-wrap">
-          <Select
-            v-model="sampleIndex"
-            :options="sampleOptions"
-            optionLabel="label"
-            optionValue="value"
-            size="small"
-            class="w-48"
-            v-tooltip.bottom="'Sample element the example describes'"
-          />
-          <InputText
-            v-model="example"
-            placeholder="Desired name for it, e.g. Möb_Alu_1000x2000"
-            size="small"
-            class="grow min-w-40"
-            @keyup.enter="inferTemplate"
-          />
-          <Button
-            :icon="inferring ? 'pi pi-spin pi-spinner' : 'pi pi-sparkles'"
-            label="Infer"
-            size="small"
-            :disabled="!aiEnabled || inferring || !example.trim()"
-            @click="inferTemplate"
-          />
-        </div>
-        <p class="text-xs text-surface-400">
-          Write the name you WANT for the sample element — the AI matches its fragments against the
-          element's data and fills in the template + abbreviations. Review the preview, then save.
         </p>
       </div>
 

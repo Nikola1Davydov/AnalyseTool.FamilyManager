@@ -1,0 +1,8 @@
+{
+  "schema": 2,
+  "id": "examples",
+  "name": "Example model tests",
+  "version": "1.0.0",
+  "description": "Model tests: rules, severity, repairs, code per element and for the whole model.",
+  "build": "host"
+}

@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>QR code</title>
+    <link rel="stylesheet" href="page.css" />
+  </head>
+  <body>
+    <form>
+      <p><input name="text" type="text" placeholder="https://…" required /></p>
+      <p><button class="primary">Make</button> <a id="save" download="qr-code.png" hidden>Save as PNG</a></p>
+    </form>
+    <img alt="" hidden />
+    <p id="status" class="error"></p>
+    <script src="page.js"></script>
+  </body>
+</html>

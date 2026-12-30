@@ -1,0 +1,7 @@
+{
+  "name": "QR code",
+  "tooltip": "Makes a QR code of a link, for a sheet or a sign on site.",
+  "icon": "icon.png",
+  "page": "index.html",
+  "dockable": true
+}

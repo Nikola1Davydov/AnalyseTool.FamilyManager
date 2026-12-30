@@ -1,0 +1,4 @@
+{
+  "name": "Pages",
+  "layout": ["Rooms.pushbutton", "Marks.pushbutton", "Warnings.pushbutton"]
+}

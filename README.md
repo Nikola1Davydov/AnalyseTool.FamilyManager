@@ -1,80 +1,83 @@
-# AnalyseTool Family Manager
+# Family Manager and examples for AnalyseTool
 
-Family manager for [AnalyseTool](https://github.com/Nikola1Davydov/AnalyzeTool): family palette,
-library, batch renaming, purging of unused families and types, placement and a 3D preview.
+Two things in one repository, for [AnalyseTool](https://github.com/Nikola1Davydov/AnalyzeTool) 2.2 or later and Revit
+2025, 2026 and 2027:
 
-This is an **extension**, not part of the plugin: it installs and updates on its own.
+- **Family Manager** — a real tool: browse, check, rename and clean up the families of a project, place them from a
+  palette, load them from library folders.
+- **Examples** — one small button for every kind of button AnalyseTool can run. Copy the one closest to yours.
+
+It is also an example of sharing: a bureau can keep its own buttons in a repository like this one, and everybody adds
+them with one link.
 
 ## Install
 
-Requires AnalyseTool.
+In the AnalyseTool pane, add buttons from GitHub and paste a link:
 
-1. Download `analysetool.family-manager-<version>.zip` from the
-   [latest release](https://github.com/Nikola1Davydov/AnalyseTool.FamilyManager/releases/latest).
-2. In Revit: **AnalyseTool → Settings → Extensions → Install from file…** and pick the zip.
-3. Confirm the install and press **Reload**.
+| Link | What you get |
+| --- | --- |
+| `https://github.com/Nikola1Davydov/AnalyseTool.FamilyManager/tree/stable` | everything |
+| `https://github.com/Nikola1Davydov/AnalyseTool.FamilyManager/tree/stable/Families.tab` | only Family Manager |
 
-Two buttons appear on the AnalyseTool tab, Families panel: **Family Manager** opens a window,
-**Component** opens the placement palette in the dockable pane.
+Use the branch **`stable`**: `main` has the sources only, without the built pages and DLLs. AnalyseTool shows when there
+is a new version. Buttons from GitHub only run; to change one, copy its folder (see below).
 
-One archive carries builds for **2025, 2026 and 2027** — the right year is picked at install time.
-Updates arrive through the `updateFeed` in the manifest; Settings shows a badge when a new release
-is out.
+**Coming from version 0.1?** Remove the old extension `analysetool.family-manager` first. AnalyseTool 2 does not read
+its update address, so it will not offer this version by itself. Saved quick filters, naming rules and library folders
+do not move over.
 
-### Installing by hand
+## Which example shows what
 
-To skip the dialog, unpack the zip into
-`%LOCALAPPDATA%\AnalyseTool\extensions\analysetool.family-manager\` and press Reload. The archive
-contains:
+| I want… | Look at |
+| --- | --- |
+| a command without an interface; the result is shown | [`Count`](Examples.tab/Commands.panel/Count.pushbutton) |
+| a command with input, without writing a page: the pane builds the form | [`Comment`](Examples.tab/Commands.panel/Comment.pushbutton) |
+| to change the model as one undo step | [`Comment`](Examples.tab/Commands.panel/Comment.pushbutton) |
+| a button only in the pane, not on the ribbon (`"ribbon": false`) | [`Comment`](Examples.tab/Commands.panel/Comment.pushbutton) |
+| a menu with several buttons, and one command behind all of them (`args`) | [`Select`](Examples.tab/Commands.panel/Select.pulldown) |
+| a page in a window, plain HTML and JavaScript, with its own C# | [`Rooms`](Examples.tab/Pages.panel/Rooms.pushbutton) |
+| a page inside the pane; progress and cancel | [`Marks`](Examples.tab/Pages.panel/Marks.pushbutton) |
+| a page without any C#: it uses the commands of AnalyseTool | [`Warnings`](Examples.tab/Pages.panel/Warnings.pushbutton) |
+| to use a library (`lib\*.dll`), and an icon of my own | [`QR`](Examples.tab/More.panel/QR.pushbutton) |
+| a button that is one file: a built-in command with arguments | [`Statistics`](Examples.tab/More.panel/Statistics.pushbutton) |
+| C# shared by all buttons of a tab | [`_shared`](Examples.tab/_shared) |
+| to check a model: rules, severity, repairs | [`examples.tests`](examples.tests) |
+| NuGet packages with dependencies: a compiled DLL | [`excel-export`](excel-export) |
+| a page with a framework: Vue, TypeScript, Vite, one app for two buttons | [`Families.tab`](Families.tab) and [`ui`](ui) |
+| to publish my buttons for others | [`build/stage.sh`](build/stage.sh) and the [workflow](.github/workflows) |
 
-```
-plugin.json      manifest and UI live in the root
-dist\            built interface
-2025\            assemblies, one folder per Revit year
-2026\
-2027\
-```
+## Make one of them yours
 
-## What the agent gets
+1. Copy the folder of the button, e.g. `Count.pushbutton`, into a panel of a tab of yours:
+   `%LOCALAPPDATA%\AnalyseTool\extensions\<Your tab>.tab\<Your panel>.panel\`.
+2. Copy the files of `Examples.tab\_shared\` into `<Your tab>.tab\_shared\` — the examples use them.
+3. A page calls its commands by the full name `<tab>.<button>.<Class>`: change `examples.rooms.GetRooms` in `page.js`
+   to the names of your folders. In a `bundle.json` the class name is enough.
+4. Save. AnalyseTool compiles and reloads the button; nothing to install, no restart.
 
-The extension's commands appear over MCP as `analysetool_family-manager_GetFamilies` and friends.
-Nothing to configure: the extension is loaded, its commands are visible; it is disabled, they are
-gone.
+The complete guide for authors comes with AnalyseTool: every folder it creates has an `AGENTS.md` that points to it, and
+an AI agent connected over MCP gets it with `GetAuthoringGuide`.
 
-## Building from source
+## With an AI agent
 
-The interface is built first — its output goes to `extension/dist`:
+The commands are visible over MCP as soon as the buttons are there. Naming suggestions by a language model, part of
+version 0.1, are gone from the pages: an agent such as Claude or Codex reads the families and renames them through the
+same commands.
 
-```
-cd ui && npm install && npm run build
-```
-
-Then the extension. One call builds all three years and drops a ready archive in
-`extension/artifacts/`:
-
-```
-cd extension && dotnet build -c Release -t:PackExtension
-```
-
-A single year, either by property or by configuration — the csproj understands both:
-
-```
-dotnet build -c Release -p:RevitVersion=2026
-dotnet build -c "Release R26"
-```
-
-### Repository layout
+## Build
 
 ```
-ui\           interface sources (Vite). OUTSIDE the extension folder:
-              PackExtension sweeps everything that is not C# source into the
-              archive, and would have taken node_modules with it.
-extension\    the extension folder itself — what gets packaged and installed
+build/stage.sh out                            # everything that "stable" holds (Git Bash on Windows)
+cd ui && npm ci && npm run build              # only the pages of Family Manager
+dotnet build excel-export -p:RevitVersion=2026
+dotnet build check -p:RevitVersion=2027       # compile all buttons and tests against one Revit year
 ```
 
-The frontend depends on **nothing from the host except `window.AT`**: its own components, its own
-theme, its own stylesheet. See `ui/src/bootstrap.ts`.
+The buttons themselves need no build. To work on them, clone the repository, build the pages, and copy or link
+`Families.tab` and `Examples.tab` into `%LOCALAPPDATA%\AnalyseTool\extensions\`.
+
+To publish, push a tag `v*`: the workflow builds everything and puts it on `stable`.
 
 ## License
 
-Apache-2.0, same as the platform. See [LICENSE](LICENSE).
+Apache-2.0, see [LICENSE](LICENSE). `QRCoder.dll` and ClosedXML are under the MIT license.
