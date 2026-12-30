@@ -1,0 +1,8 @@
+{
+  "name": "Statistics",
+  "tooltip": "Opens the statistics of AnalyseTool. A button of one file: a built-in command with fixed arguments.",
+  "icon": "glyph:E9D2",
+  "command": "OpenWindow",
+  "args": { "route": "/statistics" },
+  "ribbon": false
+}

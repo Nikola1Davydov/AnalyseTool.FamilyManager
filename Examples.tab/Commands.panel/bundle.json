@@ -1,0 +1,4 @@
+{
+  "name": "Commands",
+  "layout": ["Count.pushbutton", "Comment.pushbutton", "Select.pulldown"]
+}

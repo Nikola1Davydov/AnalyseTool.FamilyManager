@@ -1,104 +1,72 @@
-name: Build & Release
+name: Build and publish
 
-# The whole author loop in one file: build the UI, pack the extension for every Revit year, and —
-# on a version tag — publish the zip as a GitHub Release. That zip is what `updateFeed` in
-# plugin.json points at, so this workflow IS the delivery mechanism, not a convenience.
+# main holds the sources, "stable" holds what users add in AnalyseTool: the same folders with the pages and the DLLs
+# built. A tag v* publishes; AnalyseTool then offers the new commit of "stable" as an update.
 on:
   push:
-    branches: ["**"]
+    branches: ["**", "!stable"]
     tags: ["v*"]
   pull_request:
   workflow_dispatch:
 
-# Read-only by default. Only the release job asks for write, and only when a tag triggered it.
 permissions:
   contents: read
 
 jobs:
   build:
-    name: Build + pack
-    runs-on: windows-2022
+    runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      # net8.0-windows for Revit 2025/2026, net10.0-windows for 2027 — PackExtension builds all
-      # three, so both SDKs must be present.
-      - name: Setup .NET (8 + 10)
-        uses: actions/setup-dotnet@v4
+      # .NET 10 builds net8.0-windows too (Revit 2025 and 2026)
+      - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: |
-            8.0.x
-            10.0.x
+          dotnet-version: 10.0.x
 
-      - name: Setup Node
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: ui/package-lock.json
 
-      - name: Cache NuGet packages
-        uses: actions/cache@v4
+      - name: Build everything
+        run: build/stage.sh "$RUNNER_TEMP/stable"
+
+      - uses: actions/upload-artifact@v4
         with:
-          path: ~/.nuget/packages
-          key: ${{ runner.os }}-nuget-${{ hashFiles('extension/*.csproj') }}
-          restore-keys: ${{ runner.os }}-nuget-
-
-      # The UI is built first: its output lands in extension/dist, which PackExtension then sweeps
-      # into the bundle. Packing before this would ship an extension with no interface.
-      - name: Build UI
-        working-directory: ui
-        run: |
-          npm ci
-          npm run build
-
-      - name: Pack extension (2025, 2026, 2027)
-        working-directory: extension
-        run: dotnet build -c Release -t:PackExtension
-
-      # A tag that disagrees with the manifest would publish a zip whose name and whose updateFeed
-      # version do not match, and the update badge in Settings would misfire ever after. Cheaper to
-      # fail here than to explain later.
-      - name: Tag must match plugin.json version
-        if: startsWith(github.ref, 'refs/tags/v')
-        shell: pwsh
-        run: |
-          $manifest = (Get-Content extension/plugin.json -Raw | ConvertFrom-Json).version
-          $tag = "${{ github.ref_name }}".TrimStart('v')
-          if ($manifest -ne $tag) {
-            throw "Tag $tag does not match plugin.json version $manifest. Bump the manifest or retag."
-          }
-          Write-Output "Version $manifest matches the tag."
-
-      - name: Upload package
-        uses: actions/upload-artifact@v4
-        with:
-          name: extension-zip
-          path: extension/artifacts/*.zip
+          name: stable
+          path: ${{ runner.temp }}/stable
           if-no-files-found: error
 
-  release:
-    name: Publish release
+  publish:
     needs: build
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     permissions:
-      contents: write        # the only place this workflow writes anything
+      contents: write # the only job that writes anything
     steps:
-      - name: Download package
-        uses: actions/download-artifact@v4
+      - uses: actions/checkout@v4
         with:
-          name: extension-zip
-          path: dist
+          path: repo
 
-      # gh is preinstalled on the runner. Using it instead of a third-party release action keeps the
-      # supply chain to actions GitHub itself publishes.
-      - name: Create release
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: stable
+          path: stable
+
+      # The history of "stable" is kept: one commit per version
+      - name: Publish to the branch "stable"
+        working-directory: repo
         run: |
-          gh release create "${{ github.ref_name }}" dist/*.zip \
-            --repo "${{ github.repository }}" \
-            --title "${{ github.ref_name }}" \
-            --generate-notes
+          if git fetch origin stable; then
+            git switch -c stable FETCH_HEAD
+          else
+            git switch --orphan stable
+          fi
+          git rm -rqf --ignore-unmatch .
+          cp -R ../stable/. .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -f
+          git commit --allow-empty -m "$GITHUB_REF_NAME"
+          git push origin stable

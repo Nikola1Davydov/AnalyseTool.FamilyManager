@@ -1,7 +1,7 @@
 // Deterministic naming-template engine. A rule is a template string with {tokens}; the engine
 // evaluates it against one element's context (name / family / category / type parameters) and an
-// office-wide abbreviation dictionary. Deliberately AI-free: the AI's job (later) is to AUTHOR a
-// template from an example — applying it stays reproducible and instant.
+// office-wide abbreviation dictionary. Applying a rule is
+// reproducible and instant.
 //
 // Token syntax:   {source}  or  {source|mod|mod}
 //   sources:      name, family, category, param:<Parameter Name>

@@ -14,7 +14,7 @@ import Tooltip from "primevue/tooltip";
 const vTooltip = Tooltip; // local v-tooltip directive — no global registration
 import { ref, computed, watch } from "vue";
 import { useToast } from "primevue/usetoast";
-import { invoke, own } from "@/RevitBridge";
+import { invoke, manager } from "@/RevitBridge";
 import { useFamilyActions } from "./familyActions";
 import { useFamilyRules } from "./familyRules";
 import RulesBar from "./RulesBar.vue";
@@ -61,7 +61,7 @@ async function load() {
     worksets.value = ws?.worksets ?? [];
 
     const familyIds = props.families.map((f) => f.id);
-    const res = await invoke<TypeRowsResult>(own("GetFamilyTypeRows"), { familyIds });
+    const res = await invoke<TypeRowsResult>(manager("GetFamilyTypeRows"), { familyIds });
     rows.value = res?.rows ?? [];
   } catch (e) {
     console.error("Type rows load failed", e);
@@ -242,17 +242,11 @@ async function moveSelectedToWorkset() {
   if (done) await load();
 }
 
-// ---- bulk rename (naming rule and/or AI) ----------------------------------------------------------
+// ---- bulk rename (naming rule) ----------------------------------------------------------
 // Selected GROUPS expand to individual types: parameters differ per type, so each type gets its own
 // computed name (unlike the single-rename path, which renames a merged group to one shared name).
 const naming = useNamingRules();
 const bulkRenameVisible = ref(false);
-// "ai" = pure free-text AI (opens instantly, no parameter fetch); "rule" = naming rule only.
-const bulkMode = ref<"ai" | "rule">("ai");
-function openBulkRename(mode: "ai" | "rule") {
-  bulkMode.value = mode;
-  bulkRenameVisible.value = true;
-}
 const ruleDialogVisible = ref(false);
 const selectedRuleId = ref<string | null>(null);
 const typeRules = computed(() => naming.rulesFor("type"));
@@ -265,7 +259,6 @@ const bulkItems = computed(() =>
   selectedTypeRows.value.map((r) => ({
     id: r.typeId,
     name: r.typeName,
-    context: `${r.familyName} (${r.category})`,
     scope: String(r.familyId), // type names are unique per family, not globally
   })),
 );
@@ -278,7 +271,7 @@ const takenTypeNames = computed(() =>
 const paramsByType = ref<Map<number, Record<string, string>>>(new Map());
 const paramsLoading = ref(false);
 watch(bulkRenameVisible, async (open) => {
-  if (!open || bulkMode.value !== "rule") return; // pure-AI mode needs no parameter contexts
+  if (!open) return;
   paramsLoading.value = true;
   try {
     const res = await invoke<{ types: { typeId: number; parameters: { name: string; value: string }[] }[] }>(
@@ -337,7 +330,7 @@ function applyRule() {
 
 async function renameTypeQuiet(id: number, newName: string): Promise<{ ok: boolean; error?: string }> {
   try {
-    const res = await invoke<{ ok: boolean; error?: string }>(own("RenameFamilyType"), { id, newName });
+    const res = await invoke<{ ok: boolean; error?: string }>(manager("RenameFamilyType"), { id, newName });
     return { ok: !!res?.ok, error: res?.error };
   } catch (e) {
     return { ok: false, error: String((e as Error)?.message ?? e) };
@@ -402,20 +395,11 @@ async function renameTypeQuiet(id: number, newName: string): Promise<{ ok: boole
       <span class="text-sm font-medium">{{ selection.length }} selected</span>
       <span class="grow" />
       <Button
-        icon="pi pi-sparkles"
-        label="Rename with AI"
-        size="small"
-        v-tooltip.bottom="'Free-text instruction — the AI names the whole selection'"
-        @click="openBulkRename('ai')"
-      />
-      <Button
         icon="pi pi-book"
         label="Rename by rule"
         size="small"
-        severity="secondary"
-        outlined
         v-tooltip.bottom="'Deterministic naming rule (templates + abbreviations)'"
-        @click="openBulkRename('rule')"
+        @click="bulkRenameVisible = true"
       />
       <template v-if="isWorkshared">
         <Select
@@ -559,11 +543,10 @@ async function renameTypeQuiet(id: number, newName: string): Promise<{ ok: boole
       </template>
     </DataTable>
 
-    <!-- Bulk rename: naming rule (deterministic) and/or AI batch fill the review rows -->
+    <!-- Bulk rename: the naming rule fills the review rows -->
     <BulkRenameDialog
       v-model:visible="bulkRenameVisible"
-      :title="bulkMode === 'ai' ? 'Rename types with AI' : 'Rename types by rule'"
-      :showAi="bulkMode === 'ai'"
+      title="Rename types by rule"
       :items="bulkItems"
       :taken="takenTypeNames"
       :applyOne="renameTypeQuiet"
@@ -571,7 +554,7 @@ async function renameTypeQuiet(id: number, newName: string): Promise<{ ok: boole
       @applied="load"
     >
       <template #generator>
-        <div v-if="bulkMode === 'rule'" class="rounded-lg border border-surface-200 bg-surface-50 p-3 flex flex-col gap-2">
+        <div class="rounded-lg border border-surface-200 bg-surface-50 p-3 flex flex-col gap-2">
           <div class="flex items-center gap-2 flex-wrap">
             <i class="pi pi-book text-primary-500" />
             <span class="text-sm font-medium">Naming rule</span>
@@ -617,13 +600,12 @@ async function renameTypeQuiet(id: number, newName: string): Promise<{ ok: boole
       :sampleContexts="sampleContexts"
     />
 
-    <!-- Rename dialog (shared, with AI mode) -->
+    <!-- Rename dialog -->
     <RenameDialog
       v-model:visible="renameVisible"
       title="Rename type"
       label="New type name"
       :currentName="renameTarget?.typeName ?? ''"
-      :context="renameTarget?.category ?? ''"
       :note="
         (renameTarget?.typeIds.length ?? 0) > 1
           ? `This renames all ${renameTarget?.typeIds.length} merged types.`

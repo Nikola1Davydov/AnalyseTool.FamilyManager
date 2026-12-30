@@ -1,0 +1,4 @@
+{
+  "name": "Manage",
+  "layout": ["Manager.pushbutton", "Palette.pushbutton"]
+}

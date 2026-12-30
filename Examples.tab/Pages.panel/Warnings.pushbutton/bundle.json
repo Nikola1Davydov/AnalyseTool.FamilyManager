@@ -1,0 +1,6 @@
+{
+  "name": "Warnings",
+  "tooltip": "The warnings of the project, grouped. A page without any C#.",
+  "icon": "glyph:E7BA",
+  "page": "index.html"
+}

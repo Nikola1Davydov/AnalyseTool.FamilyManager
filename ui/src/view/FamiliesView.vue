@@ -15,7 +15,7 @@ import Tooltip from "primevue/tooltip";
 const vTooltip = Tooltip; // local v-tooltip directive — no global registration
 import { ref, computed, watch, onMounted } from "vue";
 import { useToast } from "primevue/usetoast";
-import { invoke, own } from "@/RevitBridge";
+import { invoke, manager } from "@/RevitBridge";
 import FamilyCard from "@/view/Families/FamilyCard.vue";
 import FamilyThumb from "@/view/Families/FamilyThumb.vue";
 import FamilyDetailDialog from "@/view/Families/FamilyDetailDialog.vue";
@@ -56,7 +56,7 @@ async function load() {
   loading.value = true;
   error.value = null;
   try {
-    const res = await invoke<FamilyInventory>(own("GetFamilies"));
+    const res = await invoke<FamilyInventory>(manager("GetFamilies"));
     families.value = res?.families ?? [];
     selected.value = []; // stale row objects — a reload invalidates the selection
   } catch (e) {
@@ -109,14 +109,14 @@ const bulkRenameVisible = ref(false);
 const bulkDeleteVisible = ref(false);
 
 const bulkRenameItems = computed(() =>
-  selected.value.map((f) => ({ id: f.id, name: f.name, context: f.category })),
+  selected.value.map((f) => ({ id: f.id, name: f.name })),
 );
 const allFamilyNames = computed(() => families.value.map((f) => ({ name: f.name })));
 
 // Quiet single rename for the bulk dialog (it reports one summary instead of a toast per row).
 async function renameOneQuiet(id: number, newName: string): Promise<{ ok: boolean; error?: string }> {
   try {
-    const res = await invoke<{ ok: boolean; error?: string }>(own("RenameFamily"), { id, newName });
+    const res = await invoke<{ ok: boolean; error?: string }>(manager("RenameFamily"), { id, newName });
     return { ok: !!res?.ok, error: res?.error };
   } catch (e) {
     return { ok: false, error: String((e as Error)?.message ?? e) };
@@ -132,13 +132,6 @@ async function onBulkRenamed() {
 // ("common" values, e.g. one shared Material) — per-type values like dimensions belong in type names.
 // Data comes from two batch calls on dialog open: the families' type ids, then those types' parameters.
 const naming = useNamingRules();
-// Two entry points: "ai" opens a pure-AI dialog instantly (no rule block, no parameter fetch);
-// "rule" opens the full dialog and loads the families' common type parameters for the engine.
-const bulkMode = ref<"ai" | "rule">("ai");
-function openBulkRename(mode: "ai" | "rule") {
-  bulkMode.value = mode;
-  bulkRenameVisible.value = true;
-}
 const ruleDialogVisible = ref(false);
 const selectedRuleId = ref<string | null>(null);
 const familyRules = computed(() => naming.rulesFor("family"));
@@ -147,11 +140,11 @@ const familyContexts = ref<Map<number, NamingContext>>(new Map());
 const paramsLoading = ref(false);
 
 watch(bulkRenameVisible, async (open) => {
-  if (!open || bulkMode.value !== "rule") return; // pure-AI mode needs no parameter contexts
+  if (!open) return;
   paramsLoading.value = true;
   try {
     const familyIds = selected.value.map((f) => f.id);
-    const typeRes = await invoke<TypeRowsResult>(own("GetFamilyTypeRows"), { familyIds });
+    const typeRes = await invoke<TypeRowsResult>(manager("GetFamilyTypeRows"), { familyIds });
     const typeRows = typeRes?.rows ?? [];
     const paramRes = await invoke<{ types: { typeId: number; parameters: { name: string; value: string }[] }[] }>(
       "GetTypeParameters",
@@ -240,7 +233,7 @@ function onAction(name: string, family: FamilyRow) {
   else if (name === "delete") openDelete(family);
 }
 
-// Rename dialog (shared component, with optional AI mode)
+// Rename dialog (shared component)
 const renameVisible = ref(false);
 const renameTarget = ref<FamilyRow | null>(null);
 function openRename(family: FamilyRow) {
@@ -442,20 +435,11 @@ onMounted(load);
         <span class="text-sm font-medium">{{ selected.length }} selected</span>
         <span class="grow" />
         <Button
-          icon="pi pi-sparkles"
-          label="Rename with AI"
-          size="small"
-          v-tooltip.bottom="'Free-text instruction — the AI names the whole selection'"
-          @click="openBulkRename('ai')"
-        />
-        <Button
           icon="pi pi-book"
           label="Rename by rule"
           size="small"
-          severity="secondary"
-          outlined
           v-tooltip.bottom="'Deterministic naming rule (templates + abbreviations)'"
-          @click="openBulkRename('rule')"
+          @click="bulkRenameVisible = true"
         />
         <Button
           icon="pi pi-trash"
@@ -586,20 +570,18 @@ onMounted(load);
 
     <FamilyDetailDialog v-model:visible="detailVisible" :family="selectedFamily" />
 
-    <!-- Rename dialog (shared, with AI mode) -->
+    <!-- Rename dialog -->
     <RenameDialog
       v-model:visible="renameVisible"
       title="Rename family"
       :currentName="renameTarget?.name ?? ''"
-      :context="renameTarget?.category ?? ''"
       @submit="onRenameSubmit"
     />
 
-    <!-- Bulk rename: naming rule (deterministic) and/or AI batch fill the review rows -->
+    <!-- Bulk rename: the naming rule fills the review rows -->
     <BulkRenameDialog
       v-model:visible="bulkRenameVisible"
-      :title="bulkMode === 'ai' ? 'Rename families with AI' : 'Rename families by rule'"
-      :showAi="bulkMode === 'ai'"
+      title="Rename families by rule"
       :items="bulkRenameItems"
       :taken="allFamilyNames"
       :applyOne="renameOneQuiet"
@@ -607,7 +589,7 @@ onMounted(load);
       @applied="onBulkRenamed"
     >
       <template #generator>
-        <div v-if="bulkMode === 'rule'" class="rounded-lg border border-surface-200 bg-surface-50 p-3 flex flex-col gap-2">
+        <div class="rounded-lg border border-surface-200 bg-surface-50 p-3 flex flex-col gap-2">
           <div class="flex items-center gap-2 flex-wrap">
             <i class="pi pi-book text-primary-500" />
             <span class="text-sm font-medium">Naming rule</span>

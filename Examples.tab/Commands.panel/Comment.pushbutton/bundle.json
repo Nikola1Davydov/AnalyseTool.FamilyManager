@@ -1,0 +1,7 @@
+{
+  "name": "Write comment",
+  "tooltip": "Writes a text into Comments of the selected elements.",
+  "icon": "glyph:E70F",
+  "command": "WriteComment",
+  "ribbon": false
+}

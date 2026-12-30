@@ -1,0 +1,4 @@
+{
+  "name": "More",
+  "layout": ["QR.pushbutton", "Statistics.pushbutton"]
+}

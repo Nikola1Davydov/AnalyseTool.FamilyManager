@@ -1,0 +1,6 @@
+{
+  "name": "Count elements",
+  "tooltip": "How many walls, doors, windows and rooms the project has.",
+  "icon": "glyph:E8EF",
+  "command": "CountElements"
+}

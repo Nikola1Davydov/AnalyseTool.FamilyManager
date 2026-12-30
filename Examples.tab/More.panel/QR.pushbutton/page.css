@@ -1,0 +1,20 @@
+/* A page brings its own style: AnalyseTool adds nothing but window.AT. */
+:root { color-scheme: light dark; --line: light-dark(#d8dce3, #3b4048); --muted: light-dark(#667080, #9aa3b0); --accent: #2f6fde; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 16px; font: 14px/1.45 "Segoe UI", sans-serif; background: light-dark(#fff, #22262c); color: light-dark(#1d232b, #e7eaee); }
+h1 { margin: 0 0 4px; font-size: 18px; }
+p { margin: 0 0 12px; }
+.muted { color: var(--muted); }
+.error { color: light-dark(#b3261e, #ff9a92); }
+button { padding: 6px 14px; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+button.primary { border-color: var(--accent); background: var(--accent); color: #fff; }
+button:disabled { opacity: .5; cursor: default; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; }
+td.number, th.number { text-align: right; font-variant-numeric: tabular-nums; }
+tbody tr { cursor: pointer; }
+tbody tr:hover { background: light-dark(#f2f5fa, #2c323a); }
+progress { width: 100%; accent-color: var(--accent); }
+input { width: 100%; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: inherit; font: inherit; }
+img { width: min(100%, 260px); }
+a { color: var(--accent); }

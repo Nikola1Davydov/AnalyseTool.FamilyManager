@@ -1,0 +1,6 @@
+{
+  "name": "Family Manager",
+  "tooltip": "Browse, check, rename and clean up the families of this project.",
+  "icon": "glyph:E8F1",
+  "page": "dist/manager.html"
+}

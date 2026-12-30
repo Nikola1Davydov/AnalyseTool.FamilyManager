@@ -1,0 +1,7 @@
+{
+  "name": "Missing marks",
+  "tooltip": "Finds elements without a Mark: progress, cancel and a page inside the pane.",
+  "icon": "glyph:E9D9",
+  "page": "index.html",
+  "dockable": true
+}

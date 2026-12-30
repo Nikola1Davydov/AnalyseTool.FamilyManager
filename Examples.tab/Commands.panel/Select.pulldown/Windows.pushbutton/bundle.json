@@ -1,0 +1,7 @@
+{
+  "name": "Windows",
+  "tooltip": "Selects all windows of the active view.",
+  "icon": "glyph:E762",
+  "command": "examples.doors.SelectCategory",
+  "args": { "category": "OST_Windows" }
+}
