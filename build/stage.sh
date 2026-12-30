@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds the pages and the DLLs and puts everything a user needs into one folder: what the branch "stable" holds.
+# Builds the pages, compiles every button, and puts what a user needs into one folder: what the branch "stable" holds.
 #   build/stage.sh <output folder>
 # Needs Node 22 and the .NET SDK 10; works on Windows (Git Bash), Linux and macOS.
 set -euo pipefail
@@ -19,11 +19,7 @@ cd "$(dirname "$0")/.."
 for year in 2025 2026 2027; do
   # Every button and every model test against the Revit API of this year
   dotnet build check -c Release -p:RevitVersion=$year
-  dotnet build excel-export -c Release -p:RevitVersion=$year -p:DebugType=none
 done
 
-# The sources and the pages as they are committed (the workflow checks that the pages are current), plus the DLLs
-git archive HEAD -- Families.tab Examples.tab examples.tests excel-export LICENSE README.md | tar -x -C "$out"
-for year in 2025 2026 2027; do
-  cp -R "excel-export/$year" "$out/excel-export/$year"
-done
+# The sources and the pages as they are committed (the workflow checks that the pages are current)
+git archive HEAD -- Families.tab Examples.tab examples.tests LICENSE README.md | tar -x -C "$out"

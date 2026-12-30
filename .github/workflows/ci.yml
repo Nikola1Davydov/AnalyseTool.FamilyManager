@@ -1,7 +1,7 @@
 name: Build and publish
 
-# main works as a link in AnalyseTool: it holds the sources and the built pages. "stable" adds the DLLs of excel-export;
-# a tag v* publishes it.
+# main works as a link in AnalyseTool: it holds the sources and the built pages. "stable" holds the last
+# published version only; a tag v* publishes it.
 on:
   push:
     branches: ["**", "!stable"]

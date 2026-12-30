@@ -3,10 +3,6 @@
 **/obj/
 .editor/
 
-# What the workflow builds and publishes on the branch "stable"
-excel-export/20[0-9][0-9]/
-excel-export/artifacts/
-
 node_modules/
 .vs/
 .idea/

@@ -1,0 +1,6 @@
+{
+  "name": "Families to Excel",
+  "tooltip": "Writes the families, their types and how often they are placed into an Excel file.",
+  "icon": "glyph:E9F9",
+  "command": "ExportFamilies"
+}

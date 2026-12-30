@@ -6,7 +6,7 @@ namespace Examples.Qr;
 
 /// <summary>
 /// Uses a library: lib\QRCoder.dll. One or two DLLs without dependencies of their own fit into lib\; a NuGet package
-/// that brings others needs a project — see excel-export\.
+/// that brings others needs a project and a compiled DLL: see the guide for authors.
 /// </summary>
 [RevitCommand(
     Description = "Makes a QR code of a text and returns it as a PNG data URI. Does not touch the model.",

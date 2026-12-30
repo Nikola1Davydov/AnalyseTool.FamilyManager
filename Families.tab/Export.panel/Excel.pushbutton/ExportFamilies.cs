@@ -2,7 +2,6 @@ using System.ComponentModel;
 using System.IO;
 using AnalyseTool.Sdk;
 using Autodesk.Revit.DB;
-using ClosedXML.Excel;
 using Microsoft.Win32;
 
 namespace AnalyseTool.FamilyManager.Excel;
@@ -67,20 +66,12 @@ public sealed class ExportFamilies : IRevitTask
             .ToList();
     }
 
-    internal static void Write(string path, IReadOnlyList<Row> rows)
-    {
-        using var workbook = new XLWorkbook();
-        var sheet = workbook.AddWorksheet("Families");
-        sheet.Cell(1, 1).InsertTable(rows, "Families");
-        // Fixed widths: fitting them to the content measures fonts, which is slow for thousands of rows
-        foreach (var (column, width) in new[] { (1, 28), (2, 40), (3, 40), (4, 12) })
-        {
-            sheet.Column(column).Width = width;
-        }
-
-        sheet.SheetView.FreezeRows(1);
-        workbook.SaveAs(path);
-    }
+    // Fixed widths: fitting them to the content would mean measuring fonts
+    internal static void Write(string path, IEnumerable<Row> rows) => ExcelTable.Write(
+        path,
+        "Families",
+        [("Category", 28), ("Family", 40), ("Type", 40), ("Placed", 12)],
+        rows.Select(row => new object[] { row.Category, row.Family, row.Type, row.Placed }));
 
     internal sealed record Row(string Category, string Family, string Type, int Placed);
 

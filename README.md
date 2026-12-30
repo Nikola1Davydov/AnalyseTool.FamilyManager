@@ -19,8 +19,7 @@ In the AnalyseTool pane, add buttons from GitHub and paste a link:
 | `https://github.com/Nikola1Davydov/AnalyseTool.FamilyManager` | Family Manager and the examples |
 | `https://github.com/Nikola1Davydov/AnalyseTool.FamilyManager/tree/main/Families.tab` | only Family Manager |
 
-The example `excel-export` needs its DLLs, which are not in `main`: build it, or take the branch `stable` once a version
-is published. AnalyseTool shows when there is a new version. Buttons from GitHub only run; to change one, copy its folder (see below).
+AnalyseTool shows when there is a new version. Buttons from GitHub only run; to change one, copy its folder (see below).
 
 **Coming from version 0.1?** Remove the old extension `analysetool.family-manager` first. AnalyseTool 2 does not read
 its update address, so it will not offer this version by itself. Saved quick filters, naming rules and library folders
@@ -42,7 +41,7 @@ do not move over.
 | a button that is one file: a built-in command with arguments | [`Statistics`](Examples.tab/More.panel/Statistics.pushbutton) |
 | C# shared by all buttons of a tab | [`_shared`](Examples.tab/_shared) |
 | to check a model: rules, severity, repairs | [`examples.tests`](examples.tests) |
-| NuGet packages with dependencies: a compiled DLL | [`excel-export`](excel-export) |
+| to write an Excel file without a library | [`Excel`](Families.tab/Export.panel/Excel.pushbutton) |
 | a page with a framework: Vue, TypeScript, Vite, one app for two buttons | [`Families.tab`](Families.tab) and [`ui`](ui) |
 | to publish my buttons for others | [`build/stage.sh`](build/stage.sh) and the [workflow](.github/workflows) |
 
@@ -69,7 +68,6 @@ same commands.
 ```
 build/stage.sh out                            # everything that "stable" holds (Git Bash on Windows)
 cd ui && npm ci && npm run build              # the pages of Family Manager: commit the dist folders with the change
-dotnet build excel-export -p:RevitVersion=2026
 dotnet build check -p:RevitVersion=2027       # compile all buttons and tests against one Revit year
 ```
 
@@ -80,4 +78,4 @@ To publish, push a tag `v*`: the workflow builds everything and puts it on `stab
 
 ## License
 
-Apache-2.0, see [LICENSE](LICENSE). `QRCoder.dll` and ClosedXML are under the MIT license.
+Apache-2.0, see [LICENSE](LICENSE). `QRCoder.dll` is under the MIT license.
