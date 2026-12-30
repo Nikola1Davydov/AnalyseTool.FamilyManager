@@ -3,8 +3,8 @@
 Two things in one repository, for [AnalyseTool](https://github.com/Nikola1Davydov/AnalyzeTool) 2.2 or later and Revit
 2025, 2026 and 2027:
 
-- **Family Manager** — a real tool: browse, check, rename and clean up the families of a project, place them from a
-  palette, load them from library folders.
+- **Family Manager** — a real tool: browse, check, rename and clean up the families of a project, and write
+  them into an Excel file.
 - **Examples** — one small button for every kind of button AnalyseTool can run. Copy the one closest to yours.
 
 It is also an example of sharing: a bureau can keep its own buttons in a repository like this one, and everybody adds
@@ -42,7 +42,7 @@ do not move over.
 | C# shared by all buttons of a tab | [`_shared`](Examples.tab/_shared) |
 | to check a model: rules, severity, repairs | [`examples.tests`](examples.tests) |
 | to write an Excel file without a library | [`Excel`](Families.tab/Export.panel/Excel.pushbutton) |
-| a page with a framework: Vue, TypeScript, Vite, one app for two buttons | [`Families.tab`](Families.tab) and [`ui`](ui) |
+| a page with a framework: Vue, TypeScript, Vite | [`Families.tab`](Families.tab) and [`ui`](ui) |
 | to publish my buttons for others | [`build/stage.sh`](build/stage.sh) and the [workflow](.github/workflows) |
 
 ## Make one of them yours

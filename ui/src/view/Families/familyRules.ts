@@ -6,8 +6,8 @@
 import { reactive, watch } from "vue";
 import type { FilterRule, RuleCondition, RuleOperator, RuleScope } from "./types";
 
-// Default store key (the Family Manager's rules). Other surfaces (e.g. the placement palette) pass their
-// own key to useFamilyRules so their saved rules are kept separately.
+// Default store key (the Family Manager's rules). Another surface passes its
+// own key to useFamilyRules so its saved rules are kept separately.
 export const DEFAULT_RULES_KEY = "analysetool.familyRules.v1";
 
 // Fields a rule can test, per scope. `type` drives which operators the builder offers and how values
@@ -128,8 +128,8 @@ function load(key: string): FilterRule[] {
   }
 }
 
-// One reactive list per storage key, created lazily and cached, so distinct surfaces (Family Manager vs
-// the placement palette) keep separate, independently persisted rule sets while sharing the same engine.
+// One reactive list per storage key, created lazily and cached, so distinct surfaces
+// keep separate, independently persisted rule sets while sharing the same engine.
 const stores = new Map<string, FilterRule[]>();
 function getRules(key: string): FilterRule[] {
   let rules = stores.get(key);

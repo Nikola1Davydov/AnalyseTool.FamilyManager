@@ -3,7 +3,7 @@
 // feed them to the existing SelectionInRevit / IsolationInRevit commands. Write actions (rename / delete /
 // purge / workset) hit the dedicated write commands and report ok/error.
 
-import { invoke, manager, palette } from "@/RevitBridge";
+import { invoke, manager } from "@/RevitBridge";
 import { useToast } from "primevue/usetoast";
 import type { FamilyInstancesResult } from "./types";
 
@@ -162,21 +162,6 @@ export function useFamilyActions() {
     }
   }
 
-  /** Starts Revit's interactive placement for a loadable family type (backs the palette "Place"). */
-  async function place(typeId: number): Promise<boolean> {
-    try {
-      const res = await invoke<{ ok: boolean; error?: string }>(palette("PlaceFamilyInstance"), { typeId });
-      if (res?.ok) {
-        ok("Placement started", "Click in the model to place; press Esc to finish.");
-        return true;
-      }
-      fail("Can't place", res?.error ?? "Unknown error");
-    } catch (e) {
-      fail("Place failed", String((e as Error)?.message ?? e));
-    }
-    return false;
-  }
-
   return {
     select,
     isolate,
@@ -186,6 +171,5 @@ export function useFamilyActions() {
     purgeFamiliesProgress,
     purgeTypesProgress,
     setWorkset,
-    place,
   };
 }

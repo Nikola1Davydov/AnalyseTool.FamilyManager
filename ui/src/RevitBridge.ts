@@ -18,7 +18,7 @@ declare global {
 
 /**
  * Runs a command and gives its result; a failed command rejects with its message.
- * Three kinds of names: AnalyseTool's own ("SelectionInRevit"), `manager("…")` and `palette("…")`.
+ * Two kinds of names: AnalyseTool's own ("SelectionInRevit") and `manager("…")`.
  */
 export function invoke<T = unknown>(command: string, payload: unknown = null, options?: InvokeOptions): Promise<T> {
   if (!window.AT) return Promise.reject(new Error("Open this page from AnalyseTool in Revit."));
@@ -28,8 +28,5 @@ export function invoke<T = unknown>(command: string, payload: unknown = null, op
 // A button folder is an extension of its own, and its id comes from the folders: Families.tab + Manager.pushbutton
 // = "families.manager". Rename a folder and its commands get another name — change it here.
 
-/** A command of the button Manager — the palette calls them too: a page may call any button's commands. */
+/** A command of the button Manager. */
 export const manager = (command: string) => `families.manager.${command}`;
-
-/** A command of the button Palette. */
-export const palette = (command: string) => `families.palette.${command}`;

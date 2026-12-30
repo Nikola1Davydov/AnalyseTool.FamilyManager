@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build --mode manager && vite build --mode palette",
+    "build": "vite build --mode manager",
     "check": "vue-tsc --noEmit"
   },
   "dependencies": {

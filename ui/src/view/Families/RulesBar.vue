@@ -13,7 +13,7 @@ import type { FilterRule, RuleScope } from "./types";
 // active filter (v-model activeRuleId). A manage panel lists every rule of the scope for apply / edit /
 // pin / delete. The same store backs the table+gallery (families scope) and the worksets view (instances).
 // `storageKey` selects which persisted rule set to use — omit for the shared Family Manager rules, or
-// pass a distinct key (e.g. the placement palette) to keep a separate, independently saved set.
+// pass a distinct key to keep a separate, independently saved set.
 // `variant` splits the two responsibilities: "chips" shows only the pinned quick-filter chips (for a
 // panel), "manage" shows the create/edit/pin/delete list (for a settings dialog), "full" (default) is
 // the original inline bar that does both.
